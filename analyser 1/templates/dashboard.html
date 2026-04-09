@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AIVORA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5fb 50%, #faf5fb 100%);
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 2px 6px rgba(75, 139, 156, 0.1));
+        }
+        
+        .logo svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .user-role {
+            font-size: 0.9em;
+            color: #64748b;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            background: rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            color: #0f172a;
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 6px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .card h2 {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+            overflow: hidden;
+            background: white;
+            border: 1px solid #e5e7eb;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            padding: 12px 20px;
+            animation: slideIn 0.3s ease-out;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .message:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+            background: #f9fafb;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 0;
+            border-radius: 0;
+            line-height: 1.5;
+        }
+
+        .message.ai .message-content {
+            background: none;
+            border-left: none;
+            color: #0f172a;
+            font-size: 0.95em;
+        }
+
+        .message.ai .message-content::before {
+            content: 'AI: ';
+            font-weight: 600;
+            color: #3b82f6;
+            margin-right: 8px;
+        }
+
+        .message.user .message-content {
+            background: none;
+            color: #0f172a;
+            font-size: 0.95em;
+        }
+
+        .message.user .message-content::before {
+            content: 'You: ';
+            font-weight: 600;
+            color: #6366f1;
+            margin-right: 8px;
+        }
+
+        .chat-input {
+            border-top: 1px solid #e5e7eb;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: white;
+            border: 1px solid #d1d5db;
+            color: #0f172a;
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .chat-input input::placeholder {
+            color: #9ca3af;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: none;
+        }
+
+        .btn-send {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-send:hover {
+            background: #2563eb;
+        }
+
+        /* File Upload */
+        .upload-area {
+            border: 2px dashed #3b82f6;
+            border-radius: 6px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(59, 130, 246, 0.04);
+        }
+
+        .upload-area:hover {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: #8b5cf6;
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-right: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Results */
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(59, 130, 246, 0.06);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(10px);
+        }
+
+        #analysisResults {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        #analysisResults::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #analysisResults::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: 10px;
+        }
+
+        #analysisResults::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.25);
+            border-radius: 10px;
+        }
+
+        #analysisResults::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.4);
+        }
+
+        .result-card h3 {
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .result-card .value {
+            font-size: 2em;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .nav-tabs {
+                flex-direction: row;
+            }
+
+            .chat-container {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-logout {
+                width: 100%;
+            }
+
+            .message-content {
+                max-width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #b0b9c6;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 20%, 50%, 80%, 100% { opacity: 1; }
+            40% { opacity: 0.3; }
+            60% { opacity: 0.6; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.08);
+            border-left: 3px solid #ef4444;
+            padding: 12px;
+            border-radius: 5px;
+            color: #b91c1c;
+            margin-bottom: 15px;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.08);
+            border-left: 3px solid #22c55e;
+            padding: 12px;
+            border-radius: 5px;
+            color: #166534;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logoGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                    </linearGradient>
+                    <filter id="glow3" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                <circle cx="100" cy="100" r="75" fill="none" stroke="url(#logoGrad3)" stroke-width="1.5" opacity="0.2"/>
+                <circle cx="100" cy="100" r="60" fill="none" stroke="url(#logoGrad3)" stroke-width="1.5" opacity="0.4"/>
+                <g filter="url(#glow3)" opacity="0.8">
+                    <circle cx="100" cy="60" r="10" fill="#3b82f6"/>
+                    <circle cx="140" cy="120" r="8" fill="#7c3aed"/>
+                    <circle cx="60" cy="120" r="8" fill="#8b5cf6"/>
+                </g>
+                <g stroke="url(#logoGrad3)" stroke-width="1.5" opacity="0.3" stroke-linecap="round">
+                    <line x1="100" y1="60" x2="140" y2="120"/>
+                    <line x1="100" y1="60" x2="60" y2="120"/>
+                    <line x1="140" y1="120" x2="60" y2="120"/>
+                </g>
+            </svg>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="user-name" id="userName">{{ user.full_name or user.username }}</div>
+                <div class="user-role">Premium Member</div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('chat')">💬 AI Chat Agent</button>
+                <button class="nav-tab" onclick="switchTab('analyze')">📊 Analyze Data</button>
+                <button class="nav-tab" onclick="switchTab('history')">📈 History</button>
+                <button class="nav-tab" onclick="switchTab('profile')">👤 Profile</button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Chat Tab -->
+            <div id="chat" class="tab-content active">
+                <div class="card">
+                    <h2>🤖 AIVORA AI Chat Agent</h2>
+                    <p style="margin-bottom: 20px; color: #b0b9c6;">Ask me anything about your business data, analytics, or upload files for intelligent analysis.</p>
+                    
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message ai">
+                                <div class="message-content">
+                                    👋 Hi! I'm AIVORA, your AI business intelligence assistant. How can I help you today? You can also upload CSV/Excel files for analysis!
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 15px 20px; border-top: 1px solid #e5e7eb; background: #f9fafb;">
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
+                                <input type="file" id="chatFileInput" accept=".csv,.xlsx,.xls" style="display: none;" onchange="attachFile(event)">
+                                <button style="background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;" onclick="document.getElementById('chatFileInput').click();">📎 Attach File</button>
+                                <span id="fileNameDisplay" style="color: #6b7280; font-size: 0.9em;"></span>
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off">
+                            <button class="btn-send" onclick="sendMessage()">Send</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 15px 20px; background: #f9fafb; border-radius: 0; display: flex; gap: 15px; align-items: center; border: 1px solid #e5e7eb; border-top: 1px solid #e5e7eb;">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1;">
+                            <input type="checkbox" id="voiceToggle" checked style="width: 18px; height: 18px; cursor: pointer;">
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="color: #0f172a; font-weight: 600; font-size: 0.95em;">🔊 AI Voice</span>
+                                <span style="color: #6b7280; font-size: 0.85em;">Enable audio responses</span>
+                            </div>
+                        </label>
+                        <div id="speakingIndicator" style="display: none; padding: 8px 15px; background: #3b82f6; color: white; border-radius: 4px; font-size: 0.9em; font-weight: 600;">
+                            🎤 Speaking...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analyze Tab -->
+            <div id="analyze" class="tab-content">
+                <div class="card">
+                    <h2>📊 Analyze Your Business Data</h2>
+                    
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📁</div>
+                        <p>Click to upload or drag CSV/Excel file</p>
+                        <p style="font-size: 0.9em; color: #999; margin-top: 10px;">Supported formats: CSV, XLSX, XLS</p>
+                        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFileUpload(event)">
+                    </div>
+
+                    <button class="btn-primary" onclick="loadSampleData()">📊 Try Sample Data</button>
+                    <button class="btn-primary" onclick="document.getElementById('jsonInput').focus()" style="background: rgba(0, 212, 255, 0.3); border: 1px solid #b0b9c6;">📋 Paste Data</button>
+
+                    <textarea id="jsonInput" style="width: 100%; height: 150px; margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(75, 139, 156, 0.15); border-radius: 8px; color: #ffffff; margin-bottom: 20px;" placeholder='{"date": [...], "sales": [...]}...'></textarea>
+
+                    <button class="btn-primary" onclick="analyzeData()">🚀 Analyze Now</button>
+
+                    <div id="analysisResults" style="margin-top: 30px;"></div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history" class="tab-content">
+                <div class="card">
+                    <h2>📈 Analysis History</h2>
+                    <div id="historyList" style="display: grid; gap: 15px;"></div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="tab-content">
+                <div class="card">
+                    <h2>👤 User Profile</h2>
+                    <div id="profileContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadUserProfile);
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'history') loadHistory();
+            if (tabName === 'profile') loadProfile();
+        }
+
+        // Store current chat file
+        let currentChatFile = null;
+
+        // Attach file to chat
+        function attachFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                currentChatFile = file;
+                document.getElementById('fileNameDisplay').textContent = `✓ ${file.name} attached`;
+            }
+        }
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            const voiceEnabled = document.getElementById('voiceToggle').checked;
+
+            if (!message && !currentChatFile) {
+                alert('Please type a message or attach a file');
+                return;
+            }
+
+            // Display user message
+            const messagesDiv = document.getElementById('chatMessages');
+            let displayText = message;
+            if (currentChatFile) {
+                displayText += ` [File: ${currentChatFile.name}]`;
+            }
+            messagesDiv.innerHTML += `<div class="message user"><div class="message-content">${escapeHtml(displayText)}</div></div>`;
+            input.value = '';
+
+            // Add loading indicator
+            messagesDiv.innerHTML += `<div class="message ai"><div class="message-content"><div class="loading"></div></div></div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Show speaking indicator if voice is enabled
+            if (voiceEnabled) {
+                document.getElementById('speakingIndicator').style.display = 'flex';
+            }
+
+            // Prepare form data for file upload
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('enable_voice', voiceEnabled);
+            if (currentChatFile) {
+                formData.append('file', currentChatFile);
+            }
+
+            // Send to AI agent
+            fetch('/chat', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                // Hide speaking indicator after response
+                document.getElementById('speakingIndicator').style.display = 'none';
+                
+                // Clear file attachment after sending
+                currentChatFile = null;
+                document.getElementById('fileNameDisplay').textContent = '';
+                
+                messagesDiv.innerHTML = messagesDiv.innerHTML.slice(0, -messagesDiv.innerHTML.lastIndexOf('<div class="message ai">'));
+                messagesDiv.innerHTML += `<div class="message ai"><div class="message-content">${escapeHtml(data.response)}</div></div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            })
+            .catch(e => {
+                document.getElementById('speakingIndicator').style.display = 'none';
+                messagesDiv.innerHTML += `<div class="error-message">Error: ${e.message}</div>`;
+            });
+        }
+
+        // Chat input on enter
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        });
+
+        // File upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('jsonInput').value = `File selected: ${file.name}`;
+            }
+        }
+
+        // Load sample data
+        async function loadSampleData() {
+            const response = await fetch('/sample-data');
+            const data = await response.json();
+            document.getElementById('jsonInput').value = JSON.stringify(data);
+        }
+
+        // Analyze data
+        async function analyzeData() {
+            const fileInput = document.getElementById('fileInput');
+            const jsonData = document.getElementById('jsonInput').value;
+
+            const formData = new FormData();
+
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            } else if (jsonData && !jsonData.includes('File selected')) {
+                formData.append('json_data', jsonData);
+            } else {
+                alert('Please upload a file or paste data');
+                return;
+            }
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.analysis);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (e) {
+                alert('Error analyzing data: ' + e.message);
+            }
+        }
+
+        // Display results
+        function displayResults(analysis) {
+            let html = '<div style="display: flex; flex-direction: column; gap: 20px; color: #0f172a;">';
+
+            // Top Metrics Row
+            html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">';
+            
+            if (analysis.health_score) {
+                const score = analysis.health_score.score;
+                const isGood = score >= 75;
+                const isWarning = score >= 50 && score < 75;
+                const isBad = score < 50;
+                
+                html += `<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; padding: 30px; box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2); color: white; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 0.95em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 12px; font-weight: 600;">Health Score</div>
+                        <div style="font-size: 3.5em; font-weight: bold; margin-bottom: 8px;">${score}</div>
+                        <div style="font-size: 0.9em; opacity: 0.95; margin-bottom: 12px;">/100</div>
+                        <div style="background: rgba(255,255,255,0.2); height: 6px; border-radius: 3px; margin-bottom: 15px; overflow: hidden;">
+                            <div style="background: white; height: 100%; width: ${score}%; border-radius: 3px;"></div>
+                        </div>
+                        <div style="font-size: 0.85em; opacity: 0.9;">${isGood ? '✅ Excellent' : isWarning ? '⚠️ Good' : '❌ Needs Work'}</div>
+                    </div>
+                </div>`;
+            }
+
+            if (analysis.trends && analysis.trends.direction) {
+                html += `<div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 15px; padding: 30px; box-shadow: 0 10px 40px rgba(245, 87, 108, 0.2); color: white; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 0.95em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 12px; font-weight: 600;">Trend Analysis</div>
+                        <div style="font-size: 2.2em; font-weight: bold; margin-bottom: 12px;">${analysis.trends.direction}</div>
+                        <div style="font-size: 1.3em; margin-bottom: 8px; opacity: 0.95; font-weight: 600;">${analysis.trends.percentage_change}</div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">Change from previous period</div>
+                    </div>
+                </div>`;
+            }
+            html += '</div>';
+
+            // Summary Section
+            if (analysis.summary && Object.keys(analysis.summary).length > 0) {
+                html += '<div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 1px solid #e5e7eb;">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">📊</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Business Overview</h3></div>';
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">';
+                
+                for (let key in analysis.summary) {
+                    if (key !== 'error' && key !== 'business_overview') {
+                        const value = analysis.summary[key];
+                        const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        html += `<div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05)); padding: 16px; border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.1);">
+                            <div style="font-size: 0.85em; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">${label}</div>
+                            <div style="color: #0f172a; font-weight: 700; font-size: 1.2em;">${value}</div>
+                        </div>`;
+                    }
+                }
+                html += '</div></div>';
+            }
+
+            // Key Insights
+            if (analysis.insights && analysis.insights.length > 0) {
+                html += '<div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(139, 92, 246, 0.05)); border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 2px solid rgba(59, 130, 246, 0.2);">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">🔍</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Key Insights</h3></div>';
+                html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+                analysis.insights.forEach(insight => {
+                    html += `<div style="display: flex; gap: 12px; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                        <div style="font-size: 1.2em; flex-shrink: 0;">💡</div>
+                        <p style="color: #0f172a; margin: 0; line-height: 1.6; font-size: 0.95em;">${insight}</p>
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Recommendations
+            if (analysis.recommendations && analysis.recommendations.length > 0) {
+                html += '<div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(34, 197, 94, 0.05)); border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 2px solid rgba(16, 185, 129, 0.2);">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">💡</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Recommendations</h3></div>';
+                html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+                analysis.recommendations.forEach((rec, idx) => {
+                    html += `<div style="display: flex; gap: 12px; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <div style="font-weight: 700; color: #10b981; flex-shrink: 0; font-size: 1.1em;">${idx + 1}</div>
+                        <p style="color: #0f172a; margin: 0; line-height: 1.6; font-size: 0.95em;">${rec}</p>
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Trends Details
+            if (analysis.trends && analysis.trends.details && analysis.trends.details.length > 0) {
+                html += '<div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 1px solid #e5e7eb;">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">📈</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Trend Details</h3></div>';
+                html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+                analysis.trends.details.forEach(detail => {
+                    html += `<div style="padding: 12px; background: linear-gradient(135deg, #667eea15, #764ba215); border-radius: 8px; border-left: 4px solid #667eea;">
+                        <p style="color: #0f172a; margin: 0; line-height: 1.6; font-size: 0.95em;">• ${detail}</p>
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Anomalies
+            if (analysis.anomalies) {
+                html += '<div style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(244, 63, 94, 0.05)); border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 2px solid rgba(239, 68, 68, 0.2);">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">⚠️</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Anomalies Detected</h3></div>';
+                html += `<div style="background: white; padding: 16px; border-radius: 10px; margin-bottom: 16px; border-left: 4px solid #ef4444;">
+                    <div style="font-size: 0.9em; color: #64748b; font-weight: 600;">Count</div>
+                    <div style="font-size: 1.8em; font-weight: 700; color: #0f172a;">${analysis.anomalies.count || 0}</div>
+                </div>`;
+                if (analysis.anomalies.details && analysis.anomalies.details.length > 0) {
+                    html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+                    analysis.anomalies.details.forEach(detail => {
+                        html += `<div style="padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #ef4444;">
+                            <p style="color: #0f172a; margin: 0; line-height: 1.6; font-size: 0.95em;">• ${detail}</p>
+                        </div>`;
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+
+            // Predictions
+            if (analysis.predictions && analysis.predictions.length > 0) {
+                html += '<div style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), rgba(192, 80, 227, 0.05)); border-radius: 15px; padding: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); border: 2px solid rgba(168, 85, 247, 0.2);">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">🔮</div><h3 style="color: #0f172a; margin: 0; font-size: 1.3em; font-weight: 700;">Future Predictions</h3></div>';
+                html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+                analysis.predictions.forEach(pred => {
+                    html += `<div style="display: flex; gap: 12px; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #a855f7;">
+                        <div style="font-size: 1.2em; flex-shrink: 0;">✨</div>
+                        <p style="color: #0f172a; margin: 0; line-height: 1.6; font-size: 0.95em;">${pred}</p>
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Simple Explanation
+            if (analysis.simple_explanation) {
+                html += '<div style="background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 15px; padding: 30px; box-shadow: 0 10px 40px rgba(245, 158, 11, 0.2); color: white;">';
+                html += '<div style="display: flex; align-items: center; margin-bottom: 20px;"><div style="font-size: 1.8em; margin-right: 12px;">📝</div><h3 style="color: white; margin: 0; font-size: 1.3em; font-weight: 700;">In Simple Words</h3></div>';
+                html += `<p style="color: rgba(255,255,255,0.95); line-height: 1.8; font-size: 0.95em; margin: 0;">${analysis.simple_explanation}</p>`;
+                html += '</div>';
+            }
+
+            html += '</div>';
+            document.getElementById('analysisResults').innerHTML = html;
+        }
+
+        // Load history
+        async function loadHistory() {
+            const response = await fetch('/api/history');
+            const data = await response.json();
+
+            let html = '';
+            if (data.length === 0) {
+                html = '<p style="color: #999;">No analysis history yet. Start by analyzing some data!</p>';
+            } else {
+                data.forEach(item => {
+                    html += `<div style="background: rgba(75, 139, 156, 0.05); padding: 15px; border-radius: 8px; border-left: 3px solid #00d4ff;">
+                        <p><strong>${item.file_name}</strong></p>
+                        <p style="font-size: 0.9em; color: #999; margin-top: 5px;">${item.created_at}</p>
+                        <p style="margin-top: 10px; color: #b0b9c6;">Health Score: <strong>${item.health_score}</strong></p>
+                    </div>`;
+                });
+            }
+            document.getElementById('historyList').innerHTML = html;
+        }
+
+        // Load profile
+        async function loadUserProfile() {
+            const response = await fetch('/api/profile');
+            currentUser = await response.json();
+            document.getElementById('userName').textContent = currentUser.full_name || currentUser.username;
+        }
+
+        async function loadProfile() {
+            if (!currentUser) await loadUserProfile();
+
+            let html = `
+                <div style="background: rgba(75, 139, 156, 0.05); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <p><strong>Username:</strong> ${currentUser.username}</p>
+                    <p style="margin-top: 10px;"><strong>Email:</strong> ${currentUser.email}</p>
+                    <p style="margin-top: 10px;"><strong>Full Name:</strong> ${currentUser.full_name}</p>
+                    <p style="margin-top: 10px;"><strong>Member Since:</strong> ${currentUser.created_at}</p>
+                    <p style="margin-top: 10px;"><strong>Total Analyses:</strong> ${currentUser.analyses_count}</p>
+                </div>
+            `;
+            document.getElementById('profileContent').innerHTML = html;
+        }
+
+        // Utility: Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

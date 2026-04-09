@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Analytics AI Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .input-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .input-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            background: #f8f9ff;
+            border-color: #764ba2;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .sample-data-section {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .sample-data-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .sample-data-section textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            grid-column: 1 / -1;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .result-card p, .result-card li {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .result-card ul {
+            margin-left: 20px;
+        }
+
+        .health-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .input-section, .results-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Business Analytics AI Agent</h1>
+            <p>Analyze your business data and get instant insights</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2>📥 Upload Your Data</h2>
+                
+                <div class="input-tabs">
+                    <button class="tab-button active" onclick="switchTab('file-tab')">📁 Upload File</button>
+                    <button class="tab-button" onclick="switchTab('json-tab')">📋 Paste Data</button>
+                    <button class="tab-button" onclick="switchTab('sample-tab')">⭐ Try Sample</button>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div id="file-tab" class="tab-content active">
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <p>🎯 Click to upload or drag your CSV/Excel file</p>
+                        <p style="font-size: 0.9em; color: #999;">Supports CSV and Excel files (max 16MB)</p>
+                        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFileSelect(event)">
+                        <div class="file-name" id="fileName"></div>
+                    </div>
+                </div>
+
+                <!-- JSON Data Tab -->
+                <div id="json-tab" class="tab-content">
+                    <div class="sample-data-section">
+                        <h4>📝 Paste your data as JSON</h4>
+                        <textarea id="jsonInput" placeholder='{"column1": [value1, value2], "column2": [value1, value2]}...'></textarea>
+                    </div>
+                </div>
+
+                <!-- Sample Data Tab -->
+                <div id="sample-tab" class="tab-content">
+                    <div class="sample-data-section">
+                        <h4>🌟 Sample Business Data</h4>
+                        <p>Try this sample data to see how the analyzer works:</p>
+                        <textarea id="sampleData" readonly style="background: white; cursor: default;">Loading sample data...</textarea>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div class="error" id="errorMessage"></div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeData()">🚀 Analyze Now</button>
+                    <button class="btn btn-secondary" onclick="resetForm()">↻ Clear</button>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="input-section">
+                <h2>ℹ️ How to Use</h2>
+                <div class="result-card">
+                    <h3>📋 Step-by-Step Guide</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Prepare Your Data:</strong> Organize your business data with columns like date, product, region, sales, revenue, etc.</li>
+                        <li><strong>Upload or Paste:</strong> Use the file upload, paste JSON data, or try our sample data</li>
+                        <li><strong>Click Analyze:</strong> The AI agent will instantly analyze your data</li>
+                        <li><strong>Review Results:</strong> Get insights, trends, anomalies, and recommendations</li>
+                        <li><strong>Take Action:</strong> Implement the suggested recommendations</li>
+                    </ol>
+                </div>
+
+                <div class="result-card">
+                    <h3>📊 Expected Data Format</h3>
+                    <p><strong>CSV Example:</strong></p>
+                    <code style="background: white; padding: 10px; border-radius: 5px; display: block; font-family: monospace; font-size: 0.9em;">
+                        date,product,region,sales<br>
+                        2024-01-01,Product A,North,5000<br>
+                        2024-01-02,Product B,South,3500<br>
+                    </code>
+                </div>
+
+                <div class="result-card">
+                    <h3>✨ What You'll Get</h3>
+                    <ul>
+                        <li>📈 Trend Analysis (growing/declining/stable)</li>
+                        <li>⚠️ Anomaly Detection (unusual patterns)</li>
+                        <li>🔍 Key Insights (top products, regions)</li>
+                        <li>💡 Actionable Recommendations</li>
+                        <li>🔮 Future Predictions</li>
+                        <li>🏆 Business Health Score (0-100)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>🤖 AI Agent is analyzing your data...</p>
+            </div>
+
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Load sample data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+        });
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = '✅ ' + file.name;
+            }
+        }
+
+        function loadSampleData() {
+            fetch('/sample-data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('sampleData').value = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    console.error('Error loading sample data:', error);
+                    document.getElementById('sampleData').value = '{"date": ["2024-01-01"], "sales": [5000]}';
+                });
+        }
+
+        function analyzeData() {
+            const fileInput = document.getElementById('fileInput');
+            const jsonInput = document.getElementById('jsonInput').value;
+            const sampleData = document.getElementById('sampleTab').classList.contains('active');
+
+            let formData = new FormData();
+
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            } else if (jsonInput.trim()) {
+                formData.append('json_data', jsonInput);
+            } else if (document.getElementById('sample-tab').classList.contains('active')) {
+                formData.append('json_data', document.getElementById('sampleData').value);
+            } else {
+                showError('Please upload a file or paste data');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('resultsSection').classList.add('show');
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultsContent').innerHTML = '';
+            document.getElementById('errorMessage').classList.remove('show');
+
+            // Disable button
+            document.getElementById('analyzeBtn').disabled = true;
+
+            fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').classList.remove('show');
+
+                if (data.success) {
+                    displayResults(data.analysis);
+                } else {
+                    showError(data.error || 'Analysis failed');
+                }
+
+                document.getElementById('analyzeBtn').disabled = false;
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.remove('show');
+                showError('Error: ' + error.message);
+                document.getElementById('analyzeBtn').disabled = false;
+            });
+        }
+
+        function displayResults(analysis) {
+            let html = '';
+
+            // Summary
+            if (analysis.summary) {
+                html += '<div class="result-card">';
+                html += '<h3>📊 Summary</h3>';
+                if (analysis.summary.error) {
+                    html += '<p>' + analysis.summary.error + '</p>';
+                } else {
+                    html += '<p>Total Records: <strong>' + analysis.summary.total_records + '</strong></p>';
+                    if (analysis.summary.numeric_summary) {
+                        for (let [key, value] of Object.entries(analysis.summary.numeric_summary)) {
+                            html += '<p>' + key.charAt(0).toUpperCase() + key.slice(1) + ': <strong>' + value + '</strong></p>';
+                        }
+                    }
+                }
+                html += '</div>';
+            }
+
+            // Trends
+            if (analysis.trends) {
+                html += '<div class="result-card">';
+                html += '<h3>📈 Trends</h3>';
+                html += '<p><strong>Direction:</strong> ' + analysis.trends.direction + '</p>';
+                if (analysis.trends.percentage_change !== 'N/A') {
+                    html += '<p><strong>Change:</strong> ' + analysis.trends.percentage_change + '</p>';
+                }
+                analysis.trends.details.forEach(detail => {
+                    html += '<p>• ' + detail + '</p>';
+                });
+                html += '</div>';
+            }
+
+            // Anomalies
+            if (analysis.anomalies) {
+                html += '<div class="result-card">';
+                html += '<h3>⚠️ Anomalies</h3>';
+                analysis.anomalies.warnings.forEach(warning => {
+                    html += '<p>• ' + warning + '</p>';
+                });
+                if (analysis.anomalies.details && analysis.anomalies.details.length > 0) {
+                    analysis.anomalies.details.slice(0, 5).forEach(detail => {
+                        html += '<p style="font-size: 0.9em; color: #999;">  ' + detail + '</p>';
+                    });
+                }
+                html += '</div>';
+            }
+
+            // Insights
+            if (analysis.insights && analysis.insights.length > 0) {
+                html += '<div class="result-card">';
+                html += '<h3>🔍 Key Insights</h3>';
+                analysis.insights.forEach(insight => {
+                    html += '<p>• ' + insight + '</p>';
+                });
+                html += '</div>';
+            }
+
+            // Recommendations
+            if (analysis.recommendations && analysis.recommendations.length > 0) {
+                html += '<div class="result-card">';
+                html += '<h3>💡 Recommendations</h3>';
+                analysis.recommendations.forEach(rec => {
+                    html += '<p>• ' + rec + '</p>';
+                });
+                html += '</div>';
+            }
+
+            // Predictions
+            if (analysis.predictions) {
+                html += '<div class="result-card">';
+                html += '<h3>🔮 Predictions</h3>';
+                html += '<p><strong>Next Period:</strong> ' + analysis.predictions.next_period + '</p>';
+                if (analysis.predictions.details && analysis.predictions.details.length > 0) {
+                    analysis.predictions.details.forEach(detail => {
+                        html += '<p>• ' + detail + '</p>';
+                    });
+                }
+                html += '</div>';
+            }
+
+            // Simple Explanation
+            if (analysis.simple_explanation) {
+                html += '<div class="result-card">';
+                html += '<h3>🧸 Simple Explanation</h3>';
+                html += '<p>' + analysis.simple_explanation + '</p>';
+                html += '</div>';
+            }
+
+            // Health Score
+            if (analysis.health_score) {
+                html += '<div class="health-score">';
+                html += '<div class="score-number">' + analysis.health_score.score + '/100</div>';
+                html += '<div class="score-label">🏆 Business Health Score</div>';
+                if (analysis.health_score.reasons && analysis.health_score.reasons.length > 0) {
+                    html += '<div style="margin-top: 15px; font-size: 0.9em; text-align: left;">';
+                    analysis.health_score.reasons.forEach(reason => {
+                        html += '<p>• ' + reason + '</p>';
+                    });
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+
+            document.getElementById('resultsContent').innerHTML = html;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.add('show');
+        }
+
+        function resetForm() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>

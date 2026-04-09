@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - AIVORA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #0f1419 100%);
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #10b981, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-link {
+            color: #6b7280;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            color: #6366f1;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .card h2 {
+            background: linear-gradient(135deg, #10b981, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            color: #e5e7eb;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #10b981 0%, #6366f1 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(79, 70, 229, 0.06);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            border-left: 3px solid #22c55e;
+            padding: 12px;
+            border-radius: 5px;
+            color: #166534;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border-left: 3px solid #dc2626;
+            padding: 12px;
+            border-radius: 5px;
+            color: #991b1b;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .preference-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: rgba(79, 70, 229, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #4f46e5;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 28px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">AIVORA</div>
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        </header>
+
+        <div class="success-message" id="successMessage">✅ Profile updated successfully!</div>
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Profile Section -->
+        <div class="card">
+            <h2>👤 Profile Information</h2>
+
+            <div class="profile-stats" id="profileStats"></div>
+
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Company</label>
+                    <input type="text" id="company" placeholder="Your company name (optional)">
+                </div>
+
+                <div class="form-group">
+                    <label>Industry</label>
+                    <select id="industry">
+                        <option value="">Select industry...</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Education">Education</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">💾 Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Preferences Section -->
+        <div class="card">
+            <h2>⚙️ Preferences</h2>
+
+            <div class="form-group">
+                <label class="preference-toggle">
+                    <span>Enable AI Voice Responses</span>
+                    <div class="toggle-switch active" id="voiceToggle" onclick="toggleVoice()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="preference-toggle">
+                    <span>Enable Notifications</span>
+                    <div class="toggle-switch active" id="notificationsToggle" onclick="toggleNotifications()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="theme">Theme</label>
+                <select id="theme" onchange="changeTheme()">
+                    <option value="dark">Dark (Recommended)</option>
+                    <option value="light">Light</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="card">
+            <h2>🔐 Account Settings</h2>
+            
+            <div class="form-group">
+                <label>Member Since</label>
+                <input type="text" id="memberSince" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Last Login</label>
+                <input type="text" id="lastLogin" readonly>
+            </div>
+
+            <button class="btn" onclick="changePassword()" style="background: rgba(0, 212, 255, 0.3); border: 1px solid #b0b9c6; color: #b0b9c6; margin-top: 20px;">🔄 Change Password</button>
+            <button class="btn" onclick="deleteAccount()" style="background: #00d4ff; margin-top: 10px;">🗑️ Delete Account</button>
+        </div>
+    </div>
+
+    <script>
+        // Load profile on page load
+        document.addEventListener('DOMContentLoaded', loadProfile);
+
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile');
+                const profile = await response.json();
+
+                // Fill form fields
+                document.getElementById('username').value = profile.username;
+                document.getElementById('email').value = profile.email;
+                document.getElementById('fullName').value = profile.full_name || '';
+                document.getElementById('company').value = profile.company || '';
+                document.getElementById('industry').value = profile.industry || '';
+                document.getElementById('memberSince').value = profile.created_at;
+                document.getElementById('lastLogin').value = profile.last_login;
+
+                // Set preferences
+                if (profile.preferences) {
+                    if (!profile.preferences.voice_enabled) {
+                        document.getElementById('voiceToggle').classList.remove('active');
+                    }
+                    if (!profile.preferences.notifications) {
+                        document.getElementById('notificationsToggle').classList.remove('active');
+                    }
+                    document.getElementById('theme').value = profile.preferences.theme || 'dark';
+                }
+
+                // Show stats
+                let statsHtml = `
+                    <div class="stat-card">
+                        <div class="stat-value">${profile.analyses_count}</div>
+                        <div class="stat-label">Total Analyses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${profile.account_age_days}</div>
+                        <div class="stat-label">Days Active</div>
+                    </div>
+                `;
+                document.getElementById('profileStats').innerHTML = statsHtml;
+
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = 'Error loading profile';
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        }
+
+        // Save profile
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            try {
+                const response = await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('fullName').value,
+                        company: document.getElementById('company').value,
+                        industry: document.getElementById('industry').value,
+                        preferences: {
+                            voice_enabled: document.getElementById('voiceToggle').classList.contains('active'),
+                            notifications: document.getElementById('notificationsToggle').classList.contains('active'),
+                            theme: document.getElementById('theme').value
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    document.getElementById('successMessage').style.display = 'block';
+                    setTimeout(() => document.getElementById('successMessage').style.display = 'none', 3000);
+                } else {
+                    throw new Error('Failed to update');
+                }
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = 'Error updating profile';
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        });
+
+        function toggleVoice() {
+            document.getElementById('voiceToggle').classList.toggle('active');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notificationsToggle').classList.toggle('active');
+        }
+
+        function changeTheme() {
+            // Theme changing logic can be implemented
+        }
+
+        function changePassword() {
+            alert('Password change feature coming soon!');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+                alert('Account deletion feature coming soon!');
+            }
+        }
+    </script>
+</body>
+</html>
